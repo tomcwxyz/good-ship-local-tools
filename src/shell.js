@@ -46,6 +46,7 @@ export function chrome(subtitle, { back = true } = {}) {
   foot.innerHTML = '<b>Sets</b> <span>· by The Good Ship · tomcw.xyz · code Apache-2.0 · Good Ship identity reserved</span>';
   wrap.append(content, foot);
   document.body.append(nav, wrap);
+  document.getElementById('sets-static')?.remove();
   return content;
 }
 
