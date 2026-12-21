@@ -14,10 +14,10 @@ const label = el('div', { class:'gs-label', style:{ display:'flex', alignItems:'
 label.innerHTML = compass + '<span>the good ship · sets</span>';
 head.append(
   label,
-  el('h1', { style:{ fontSize:'2.15rem', margin:'.3rem 0 .5rem' } }, 'Small, private tools for repeatable work'),
+  el('h1', { style:{ fontSize:'2.15rem', margin:'.3rem 0 .5rem' } }, 'Sets: small, private tools for repeatable work'),
   el('p', { class:'gs-lead' }, 'Useful file, document and data jobs without sending your stuff to somebody else’s server. Each tool also builds as a standalone HTML file.'),
   el('div', { style:{ margin:'1.25rem 0 .7rem' } }, assurance()),
-  el('p', { class:'gs-mono gs-muted', style:{ fontSize:'.72rem', margin:'.45rem 0 1.4rem' } }, 'No analytics · no cookies · no remote fonts · no account'),
+  el('p', { class:'gs-mono gs-muted', style:{ fontSize:'.72rem', margin:'.45rem 0 1.4rem' } }, document.documentElement.hasAttribute('data-sets-hosted') ? 'Privacy-friendly pageview analytics · no cookies · no file uploads · no account' : 'No analytics · no cookies · no remote fonts · no account'),
 );
 
 const search = el('input', { type:'search', placeholder:'Find a tool…', 'aria-label':'Find a tool', style:{ width:'min(100%, 430px)', marginBottom:'1rem' } });
@@ -50,3 +50,4 @@ const foot = el('footer', { class:'gs-foot' });
 foot.innerHTML = '<b>Sets</b> <span>· by The Good Ship · tomcw.xyz · Apache-2.0</span>';
 wrap.append(head, foot);
 document.body.append(nav, wrap);
+document.getElementById('sets-static')?.remove();

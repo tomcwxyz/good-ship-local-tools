@@ -1,7 +1,8 @@
 import { build } from 'vite';
 import { resolve } from 'node:path';
-import { rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { rmSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs';
 import { TOOLS } from './src/tools.js';
+import { hostedSeo, hostedSitemap } from './scripts/hosted-seo.mjs';
 import { ensureAnydocWasm } from './scripts/prepare-anydoc.mjs';
 
 await ensureAnydocWasm();
@@ -39,7 +40,11 @@ for (const html of ['index.html', ...TOOLS.map(tool => `tools/${tool.id}/index.h
       '</head>',
       '  <script async src="https://good-ship.co.uk/analytics/browser.js"></script>\n</head>',
     );
-  writeFileSync(file, source);
+  const tool = TOOLS.find(t => html === `tools/${t.id}/index.html`);
+  writeFileSync(file, hostedSeo(source, tool));
 }
+
+copyFileSync('src/brand/sets-favicon.png', 'dist-hosted/sets-favicon.png');
+writeFileSync('dist-hosted/sitemap.xml', hostedSitemap());
 
 console.log(`Built hosted Sets launcher + ${TOOLS.length} tools into dist-hosted/ with shared same-origin assets.`);

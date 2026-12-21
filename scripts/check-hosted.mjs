@@ -23,7 +23,12 @@ for (const rel of expected) {
   if (!html.includes("object-src 'none'")) errors.push(`${rel}: CSP does not seal object-src`);
   if (!html.includes("form-action 'none'")) errors.push(`${rel}: CSP does not seal form-action`);
   if (!html.includes('<script async src="https://good-ship.co.uk/analytics/browser.js"></script>')) errors.push(`${rel}: shared Good Ship analytics tracker missing`);
-  const externalAssets = [...html.matchAll(/<(?:script|link)[^>]+(?:src|href)=["'](https?:[^"']+)/gi)].map(match => match[1]);
+  const expectedCanonical = 'https://good-ship.co.uk/sets/' + (rel === 'index.html' ? '' : rel.replace('index.html', ''));
+  if (!html.includes('<link rel="canonical" href="' + expectedCanonical + '">')) errors.push(`${rel}: missing or incorrect canonical`);
+  if (!html.includes('name="description"') || !html.includes('id="sets-static"')) errors.push(`${rel}: missing crawlable page description`);
+  if (!html.includes('rel="icon"')) errors.push(`${rel}: favicon missing`);
+  const assetHtml = html.replace(/<link rel="canonical" href="[^"]+">/g, '');
+  const externalAssets = [...assetHtml.matchAll(/<(?:script|link)[^>]+(?:src|href)=["'](https?:[^"']+)/gi)].map(match => match[1]);
   for (const url of externalAssets) {
     if (url !== "https://good-ship.co.uk/analytics/browser.js") errors.push(`${rel}: unexpected external script/style URL: ${url}`);
   }
@@ -37,6 +42,10 @@ function walk(dir) {
   });
 }
 
+for (const file of ['sets-favicon.png', 'sitemap.xml']) {
+  try { if (!statSync(resolve(root, file)).isFile()) throw new Error(); }
+  catch { errors.push(`missing hosted SEO asset: ${file}`); }
+}
 const files = walk(root);
 for (const file of files) {
   const rel = relative(root, file).split(sep).join('/');
