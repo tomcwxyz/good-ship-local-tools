@@ -1,5 +1,7 @@
 // Single source of truth for the launcher and production build entries.
-export const TOOLS = [
+import { TOOL_GUIDES } from './tool-guides.js';
+
+const registry = [
   { id:'preflight', name:'Publication preflight', category:'privacy',
     blurb:'Check a mixed batch of PDFs, Office files, images and text-like data for signals worth reviewing before sharing.', keywords:'publish publication preflight privacy batch check inspect files metadata comments personal data' },
   { id:'privacy-find', name:'Possible personal-data finder', category:'privacy',
@@ -36,4 +38,12 @@ export const TOOLS = [
     blurb:'Write or upload Markdown, edit it with a live side-by-side preview, then copy or download the result locally.', keywords:'markdown md editor preview write upload download text local' },
   { id:'contrast', name:'Accessibility colour checker', category:'accessibility',
     blurb:'Check WCAG text and UI contrast, audit palettes, inspect focus colours and preview colour-vision deficiencies.', keywords:'wcag accessibility contrast colour color palette focus aa aaa vision' },
+  { id:'pdf-text', name:'Extract text from PDF', category:'files',
+    blurb:'Extract selectable text from PDF pages.', keywords:'pdf to text txt extract text copy pages pdf text extraction plain text' },
 ];
+
+export const TOOLS = registry.map(tool => {
+  const guide = TOOL_GUIDES[tool.id];
+  if (!guide) throw new Error('Missing editorial content for ' + tool.id);
+  return { ...tool, ...guide, legacyName:tool.name, blurb:guide.description };
+});
