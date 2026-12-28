@@ -38,6 +38,10 @@ const registry = [
     blurb:'Write or upload Markdown, edit it with a live side-by-side preview, then copy or download the result locally.', keywords:'markdown md editor preview write upload download text local' },
   { id:'contrast', name:'Accessibility colour checker', category:'accessibility',
     blurb:'Check WCAG text and UI contrast, audit palettes, inspect focus colours and preview colour-vision deficiencies.', keywords:'wcag accessibility contrast colour color palette focus aa aaa vision' },
+  { id:'images-to-pdf', name:'Images to PDF', category:'files',
+    blurb:'Make PDFs from JPG, PNG and WebP images.', keywords:'images photos pictures jpg jpeg png webp to pdf combine create scan page size margins' },
+  { id:'csv-validate', name:'CSV validator', category:'data',
+    blurb:'Check CSV and TSV records for structural and data quality issues.', keywords:'csv validator validate check csv tsv duplicates missing fields malformed column header encoding delimiter data quality' },
   { id:'pdf-text', name:'Extract text from PDF', category:'files',
     blurb:'Extract selectable text from PDF pages.', keywords:'pdf to text txt extract text copy pages pdf text extraction plain text' },
 ];
@@ -47,3 +51,4 @@ export const TOOLS = registry.map(tool => {
   if (!guide) throw new Error('Missing editorial content for ' + tool.id);
   return { ...tool, ...guide, legacyName:tool.name, blurb:guide.description };
 });
+

@@ -9,6 +9,9 @@ const { TOOLS } = await import(pathToFileURL(path.resolve(distDir, '../src/tools
 const expectedHtmlFiles = TOOLS.length + 1;
 const smokePdf = Buffer.from('JVBERi0xLjMKJeLjz9MKMSAwIG9iago8PAovUHJvZHVjZXIgKHB5cGRmKQovVGl0bGUgKFNtb2tlIFBERikKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9Db3VudCAxCi9LaWRzIFsgNCAwIFIgXQo+PgplbmRvYmoKMyAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL1R5cGUgL1BhZ2UKL1Jlc291cmNlcyA8PAo+PgovTWVkaWFCb3ggWyAwLjAgMC4wIDMwMCA0MDAgXQovUGFyZW50IDIgMCBSCj4+CmVuZG9iagp4cmVmCjAgNQowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTUgMDAwMDAgbiAKMDAwMDAwMDA3MyAwMDAwMCBuIAowMDAwMDAwMTMyIDAwMDAwIG4gCjAwMDAwMDAxODEgMDAwMDAgbiAKdHJhaWxlcgo8PAovU2l6ZSA1Ci9Sb290IDMgMCBSCi9JbmZvIDEgMCBSCj4+CnN0YXJ0eHJlZgoyNzUKJSVFT0YK', 'base64');
 
+const smokeLandscapePng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGP4ICIHQQxwFgBI+AbNjDFuKAAAAABJRU5ErkJggg==','base64');
+const smokePortraitPng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAEElEQVR4nGNgdXsGRAwoFABF3gcnCr0ANwAAAABJRU5ErkJggg==','base64');
+
 async function findHtml(dir) {
   const entries = await readdir(dir, { withFileTypes:true });
   const out = [];
@@ -117,6 +120,53 @@ async function smokePage(browser, browserName, file) {
       }));
       for (const expected of ['Ada','ada@example.org','Grace','grace@example.org']) if (!csvState.cells.includes(expected)) failures.push(`TSV fixture cell missing: ${expected}`);
       if (!csvState.text.toLowerCase().includes('tab delimited')) failures.push(`TSV auto-detection did not report tab delimiter (select values: ${JSON.stringify(csvState.selectValues)})`);
+    }
+
+    if (relative === 'tools/csv-validate/index.html') {
+      await page.locator('input[type="file"]').setInputFiles({
+        name:'quality.csv',mimeType:'text/csv',
+        buffer:Buffer.from('Name,Name,ID\nAda,a,001\nAda,a,001\nJo,b\n')
+      });
+      await waitForBody(page,()=> (document.body?.innerText || '').includes('Validation results'), `${browserName} CSV validator`);
+      const content=await page.locator('body').innerText();
+      if (!content.includes('Heading duplicates column 1') || !content.includes('Exact duplicate of record 2') || !content.includes('Expected 3 fields; found 2')) failures.push('CSV validator did not report structural and duplicate issues.');
+      await page.getByRole('checkbox',{name:'3. ID',exact:true}).check();
+      await waitForBody(page,()=> (document.body?.innerText || '').includes('Required field is blank or missing'), `${browserName} CSV required field`);
+      if (!(await page.getByRole('button',{name:'Download issue report (JSON)'}).isEnabled())) failures.push('CSV validation report export not ready.');
+    }
+
+    if (relative === 'tools/images-to-pdf/index.html') {
+      await page.locator('input[type="file"]').setInputFiles([
+        {name:'portrait.png',mimeType:'image/png',buffer:smokePortraitPng},
+        {name:'landscape.png',mimeType:'image/png',buffer:smokeLandscapePng}
+      ]);
+      await page.getByRole('button',{name:'Move landscape.png up'}).click();
+      if (!(await page.locator('ol li').first().innerText()).includes('landscape.png')) failures.push('Image ordering did not update.');
+      await page.getByRole('combobox',{name:'Image quality'}).selectOption('png');
+      await page.getByRole('button',{name:'Create PDF',exact:true}).click();
+      await waitForBody(page,()=> (document.body?.innerText || '').includes('PDF ready · 2 pages'), `${browserName} images to PDF export`, 15000);
+      await page.evaluate(()=>{
+        const originalClick=HTMLAnchorElement.prototype.click;
+        const originalUrl=URL.createObjectURL.bind(URL);
+        URL.createObjectURL=blob=>{window.__setsSmokeBlob=blob; return originalUrl(blob);};
+        HTMLAnchorElement.prototype.click=function(){if(this.download){window.__setsSmokeName=this.download;return;}return originalClick.call(this);};
+      });
+      await page.getByRole('button',{name:'Download PDF',exact:true}).click();
+      const generated=await page.evaluate(async()=>{
+        const blob=window.__setsSmokeBlob;
+        if(!blob)return null;
+        const prefix=String.fromCharCode(...new Uint8Array(await blob.slice(0,5).arrayBuffer()));
+        return {prefix,name:window.__setsSmokeName,size:blob.size};
+      });
+      if(!generated||generated.prefix!=='%PDF-'||generated.name!=='images.pdf'||generated.size<100) failures.push('Images to PDF did not generate a valid PDF download.');
+    }
+
+    if (relative === 'tools/image/index.html') {
+      await page.getByRole('combobox',{name:'Output image format'}).selectOption('jpeg');
+      await page.locator('input[type="file"]').setInputFiles({name:'landscape.png',mimeType:'image/png',buffer:smokeLandscapePng});
+      await page.getByRole('button',{name:'Download',exact:true}).waitFor();
+      if ((await page.getByRole('combobox',{name:'Output image format'}).inputValue()) !== 'jpeg') failures.push('Image output preset was not retained after opening the file.');
+      await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(button=>button.textContent==='Download'&&!button.disabled),null,{timeout:10000});
     }
 
     if (relative === 'tools/privacy-find/index.html') {

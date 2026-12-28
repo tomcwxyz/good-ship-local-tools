@@ -127,3 +127,12 @@ The first-party Google Search Console baseline from 10–25 December showed visi
 | CSV validation | 70 | 4 | Add a schema-aware local data quality report after user validation, with explicit treatment of blank/missing values. |
 
 Principles for the next phase: solve the most useful existing jobs before creating thin landing-page variants; keep the guide and tool visible together; use related-tool links rather than doorway pages. Keep standalone downloads and the privacy boundary. Validate search and real use after release before expanding the catalogue further. High-demand generic QR generation does not fit this collection unless a specific privacy-sensitive workflow emerges.
+
+
+## Next development tranche: practical conversion and data quality
+
+- **Images to PDF:** focused image-first entry point, with reorder buttons/dragging, A4 or Letter, orientation, margins and four explicit encoding/quality presets. Shares the existing PDF geometry and image sizing functions. No silent partial exports; source images are re-encoded.
+- **CSV validator:** separate read-only workflow beside CSV cleaner; explicit encoding/delimiter, preserved repeated headings and record positions, field-count/blank/duplicate/formula checks, optional required-column rules and a bounded low-disclosure JSON issue report.
+- **Image converter:** output format can be selected before choosing a single image or batch; no duplicate search-only pages.
+
+Next candidates remain visual PDF comparison, search-assisted redaction and an offline OCR prototype. Investigate general PDF compression/encryption before shipping claims about losslessness or encryption.

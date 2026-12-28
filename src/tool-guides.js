@@ -144,7 +144,7 @@ export const TOOL_GUIDES = {
     "description": "Convert SVG, PNG, JPEG and WebP images, change dimensions or reduce file size. Process single images or a batch on your device.",
     "intro": "Convert WebP to JPG, PNG to JPEG, or prepare images in a consistent format for a website or document. Batch mode lets you apply the same resize and quality settings to a whole selection.",
     "steps": [
-      "Choose one or more images and select PNG, JPEG or WebP output.",
+      "Choose the output format you want (JPG, PNG or WebP), then choose an image or a batch.",
       "Set a maximum size and, where supported, adjust quality. Preview the result for a single image.",
       "Download the converted image or the ZIP of batch results."
     ],
@@ -152,7 +152,8 @@ export const TOOL_GUIDES = {
     "related": [
       "metadata",
       "pdf",
-      "redact"
+      "redact",
+      "images-to-pdf"
     ]
   },
   "pdf": {
@@ -170,7 +171,8 @@ export const TOOL_GUIDES = {
       "pdf-inspect",
       "pdf-sanitise",
       "redact",
-      "pdf-text"
+      "pdf-text",
+      "images-to-pdf"
     ]
   },
   "document-markdown": {
@@ -235,7 +237,8 @@ export const TOOL_GUIDES = {
     "related": [
       "convert",
       "pseudonymise",
-      "privacy-find"
+      "privacy-find",
+      "csv-validate"
     ]
   },
   "convert": {
@@ -252,7 +255,8 @@ export const TOOL_GUIDES = {
     "related": [
       "csv",
       "pseudonymise",
-      "markdown-editor"
+      "markdown-editor",
+      "csv-validate"
     ]
   },
   "diff": {
@@ -317,7 +321,44 @@ export const TOOL_GUIDES = {
     "related": [
       "document-markdown",
       "diff",
-      "pdf-inspect"
+      "pdf-inspect",
+      "images-to-pdf"
+    ]
+  },
+  "images-to-pdf": {
+    "name": "Images to PDF",
+    "title": "Convert images to PDF – JPG, PNG and WebP",
+    "description": "Combine JPG, PNG and WebP images into one PDF. Set page order, paper size, margins and image quality, then download locally.",
+    "intro": "Make a single PDF from photographs, screenshots or scans, ready to share or print. Choose the page order and whether the priority is a smaller file or preserving more visual detail.",
+    "steps": [
+      "Choose or drop JPEG, PNG or WebP images.",
+      "Drag the files into page order, or use the up and down buttons. Select page size, orientation, margins and quality.",
+      "Create the PDF, check the number of pages and file size, then download it. Open the PDF to review the page order and quality."
+    ],
+    "limits": "Images are re-encoded as still images on white pages. All quality presets may reduce resolution, and images are not OCRed or made searchable. The tool limits input and output sizes, and never silently skips a failed image.",
+    "related": [
+      "image",
+      "pdf",
+      "pdf-text",
+      "redact"
+    ]
+  },
+  "csv-validate": {
+    "name": "CSV validator",
+    "title": "CSV validator and data quality checker",
+    "description": "Check CSV or TSV files for malformed records, duplicate headings, missing fields, exact duplicates and possible spreadsheet formulas. No upload.",
+    "intro": "Check a dataset before importing it into a system, sharing it with a colleague or running analysis. Validation reports issues without changing the file, so you can decide what is genuinely a problem.",
+    "steps": [
+      "Open a CSV or TSV. Choose the encoding and delimiter if automatic detection is wrong.",
+      "Review incorrect field counts, blank or duplicate headings, duplicate records, missing fields and possible formulas. Select required columns if needed.",
+      "Download an issue report with record and column positions, or return to the source file to make corrections."
+    ],
+    "limits": "The checker cannot tell whether values are factually correct or suit a particular database. Blank optional fields and duplicate records can be legitimate. It checks up to 50,000 data records, 250 columns and 8 MB.",
+    "related": [
+      "csv",
+      "convert",
+      "pseudonymise",
+      "privacy-find"
     ]
   }
 };
