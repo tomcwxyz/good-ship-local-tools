@@ -101,7 +101,8 @@ export const TOOL_GUIDES = {
     "related": [
       "pdf-sanitise",
       "redact",
-      "preflight"
+      "preflight",
+      "pdf-compare"
     ]
   },
   "pdf-sanitise": {
@@ -153,7 +154,8 @@ export const TOOL_GUIDES = {
       "metadata",
       "pdf",
       "redact",
-      "images-to-pdf"
+      "images-to-pdf",
+      "image-compress"
     ]
   },
   "pdf": {
@@ -172,7 +174,8 @@ export const TOOL_GUIDES = {
       "pdf-sanitise",
       "redact",
       "pdf-text",
-      "images-to-pdf"
+      "images-to-pdf",
+      "pdf-compare"
     ]
   },
   "document-markdown": {
@@ -273,7 +276,8 @@ export const TOOL_GUIDES = {
     "related": [
       "pdf-text",
       "office",
-      "markdown-editor"
+      "markdown-editor",
+      "pdf-compare"
     ]
   },
   "markdown-editor": {
@@ -322,7 +326,8 @@ export const TOOL_GUIDES = {
       "document-markdown",
       "diff",
       "pdf-inspect",
-      "images-to-pdf"
+      "images-to-pdf",
+      "pdf-compare"
     ]
   },
   "images-to-pdf": {
@@ -340,7 +345,8 @@ export const TOOL_GUIDES = {
       "image",
       "pdf",
       "pdf-text",
-      "redact"
+      "redact",
+      "image-compress"
     ]
   },
   "csv-validate": {
@@ -359,6 +365,43 @@ export const TOOL_GUIDES = {
       "convert",
       "pseudonymise",
       "privacy-find"
+    ]
+  },
+  "image-compress": {
+    "name": "Image compressor",
+    "title": "Compress images – JPG, PNG and WebP",
+    "description": "Reduce image file sizes locally, choose a target in KB, compare the before and after, and download compressed JPG, PNG or WebP files.",
+    "intro": "Make photographs and screenshots smaller for a website, form, email or file upload. Choose a target such as 100 KB or 500 KB if you have a size limit, or set quality and dimensions yourself.",
+    "steps": [
+      "Choose one or more JPEG, PNG or WebP images.",
+      "Select output format and starting quality. Enter a target size if you have a limit, and allow further resizing only if you are happy to reduce resolution.",
+      "Check the actual sizes and previews. Download individual copies or a ZIP containing only the files that became smaller."
+    ],
+    "limits": "Size targets are best effort, not guaranteed. PNG may not shrink without resizing; JPEG and WebP can lose detail. Images are re-encoded as still images and may lose metadata or change colour rendering. JPEG transparency is filled with white.",
+    "related": [
+      "image",
+      "images-to-pdf",
+      "metadata",
+      "contrast"
+    ]
+  },
+  "pdf-compare": {
+    "name": "Visual PDF comparison",
+    "title": "Compare PDF files visually – highlight changes",
+    "description": "Compare two PDF pages side by side, highlight visible pixel differences, and scan corresponding page pairs privately in your browser.",
+    "intro": "Check whether two versions of a report, proof, form or design look different. Unlike a text comparison, this renders both pages so that changes to images, layout and visible formatting can also be noticed.",
+    "steps": [
+      "Choose an original PDF and a revised PDF.",
+      "Select matching pages and compare them, or scan up to 25 consecutive page pairs. Adjust the threshold to ignore or reveal smaller pixel differences.",
+      "Review highlighted changes and page sizes. Select a different page pair after insertions or deletions; export a scan report if useful."
+    ],
+    "limits": "This compares rendered pixels at a bounded resolution, not document identity or hidden content. Rendering of fonts may vary; metadata, signatures, attachments and invisible text are not compared. Page pairing is by position, not semantic matching.",
+    "related": [
+      "diff",
+      "pdf",
+      "pdf-text",
+      "pdf-inspect",
+      "redact"
     ]
   }
 };

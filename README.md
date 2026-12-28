@@ -27,9 +27,12 @@ Sets is made by **The Good Ship**.
 | PDF sanitiser | Rebuilds visible PDF pages into a fresh document | Does not carry the original metadata, attachments, forms, annotations/links, JavaScript or signatures. It is structural cleaning, not redaction of hidden page content. |
 | Redaction | Blacks out regions of images and PDFs with zoom, PDF page navigation and keyboard rectangle entry | Output is rasterised/flattened. Normalised boxes stay aligned across preview/export resolutions; PDF text, links, forms, annotations and hidden document data are not carried over. |
 | Image converter | Choose JPG/PNG/WebP output, convert SVG/PNG/JPEG/WebP, resize and compression for one image or a batch | Re-encodes pixels. Batch mode applies one aspect-preserving resize policy, uses bounded sequential processing and blocks unsafe SVGs. |
+| Image compressor | Reduce JPEG/PNG/WebP file sizes with starting quality, max edge and optional target in KB | Best-effort bounded trials; explicit optional resizing, before/after preview, ZIP includes only smaller copies. |
 | Images to PDF | Arrange JPEG, PNG and WebP images as a PDF | A4/Letter, per-image or fixed orientation, margins, quality presets, bounded all-or-nothing export; no OCR. |
 | PDF workbench | Builds and reorganises PDF packs | Merge, extract/select ranges, reorder, rotate, duplicate/remove, add blank/image pages, page numbers, watermark, crop boxes, optional form flattening and explicit metadata handling. |
-| Document → Markdown | Converts Word, PowerPoint, spreadsheets, OpenDocument, RTF, EPUB, CSV and text-based PDF files into Markdown | Runs Anydoc locally as WebAssembly. Scanned/image-only PDF pages are reported as needing OCR and are never uploaded for hosted OCR. |\n| Extract text from PDF | Extract selectable PDF text for a chosen page range and copy or save TXT | Flags pages without extractable text; no OCR, no guarantee of visual reading order or redaction. |
+| Document → Markdown | Converts Word, PowerPoint, spreadsheets, OpenDocument, RTF, EPUB, CSV and text-based PDF files into Markdown | Runs Anydoc locally as WebAssembly. Scanned/image-only PDF pages are reported as needing OCR and are never uploaded for hosted OCR. |
+| Extract text from PDF | Extract selectable PDF text for a chosen page range and copy or save TXT | Flags pages without extractable text; no OCR, no guarantee of visual reading order or redaction. |
+| Visual PDF comparison | Compare rendered PDF pages and scan corresponding page pairs | Common scale and pixel threshold, highlights and page-size warnings, bounded scan, positions-only JSON report; does not compare hidden content. |
 | Markdown editor | Edit Markdown with a live preview and copy or download the result | A local editor, not a collaborative or persistent document store. |
 | File checksum | Calculates and compares SHA-256 fingerprints | Uses the browser Web Crypto API; no dependency. |
 | Secret generator | Generates app, session, webhook and key material in Hex, Base64, Base64URL, alphanumeric and UUID formats | Uses `crypto.getRandomValues()` locally, never persists generated values, and provides ready-to-copy `.env` and terminal equivalents. |
@@ -164,4 +167,5 @@ A PWA/offline launcher can be added later without changing the standalone-tool c
 The software and documentation in this repository are licensed under the **Apache License 2.0**; see `LICENSE`.
 
 The Apache licence does not grant permission to use The Good Ship name, logos, service marks or distinctive visual identity as branding for derived products. See `NOTICE` for the brand boundary.
+
 
