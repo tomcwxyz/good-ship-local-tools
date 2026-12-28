@@ -6,6 +6,7 @@ import { zipSync } from 'fflate';
 
 const root = chrome('image converter');
 let view;
+let preferredFormat = '';
 const render = node => { if (view) view.remove(); view = node; root.append(node); };
 const MAX_DIMENSION = 16384;
 const MAX_PIXELS = 80_000_000;
@@ -14,10 +15,19 @@ const MAX_BATCH_OUTPUT = 300 * 1024 * 1024;
 
 function start() {
   const box = el('div');
+  const preset = formatSelect(preferredFormat || 'png');
+  // Automatic retains the existing PNG single-file and JPEG batch defaults.
+  preset.insertBefore(el('option', {value:'', selected: !preferredFormat}, 'Choose later (automatic)'), preset.firstChild);
+  preset.value = preferredFormat;
+  preset.addEventListener('change', () => { preferredFormat = preset.value; });
+
   box.append(
     header('tool · images', 'Image converter',
       'Convert, resize and compress one image or apply the same policy to a batch. SVG, PNG, JPEG and WebP — re-encoded locally.'),
     el('div', { style: { margin: '1rem 0 1.25rem' } }, assurance()),
+    el('div', {class:'gs-card', style:{marginBottom:'.8rem',display:'grid',gap:'.3rem'}},
+      el('label', {class:'gs-toolbar'}, el('span',{class:'gs-label'},'Convert to'),preset),
+      el('span',{class:'gs-muted',style:{fontSize:'.8rem'}},'For example, choose JPG to convert a WebP photo to JPEG. You can change the format after opening your files.')),
     dropzoneMulti('image/*,.svg',
       '<div style="font-family:var(--fh);color:var(--text);font-size:1.1rem;margin-bottom:.25rem">Drop image(s), or click to choose</div>' +
       '<div class="gs-mono" style="font-size:.75rem;color:var(--muted)">SVG · PNG · JPEG · WebP · multiple files download as one ZIP</div>',
@@ -54,8 +64,8 @@ function errorCard(message) {
 }
 
 function formatSelect(defaultValue = 'png') {
-  return el('select', {}, ...['png', 'jpeg', 'webp'].map(format =>
-    el('option', { value: format, selected: format === defaultValue }, format.toUpperCase())));
+  return el('select', {'aria-label':'Output image format'}, ...['png', 'jpeg', 'webp'].map(format =>
+    el('option', { value: format, selected: format === defaultValue }, ({png:'PNG',jpeg:'JPG / JPEG',webp:'WebP'})[format])));
 }
 
 function qualityControl(onInput) {
@@ -77,7 +87,7 @@ function setupSingle(file, img) {
   const natW = img.naturalWidth || 1024;
   const natH = img.naturalHeight || 1024;
   const ratio = natW / natH;
-  const fmt = formatSelect('png');
+  const fmt = formatSelect(preferredFormat || 'png');
   const w = el('input', { type: 'number', value: natW, min: 1, max: MAX_DIMENSION, inputMode: 'numeric' });
   const h = el('input', { type: 'number', value: natH, min: 1, max: MAX_DIMENSION, inputMode: 'numeric' });
   const lock = el('input', { type: 'checkbox', checked: true });
@@ -88,7 +98,7 @@ function setupSingle(file, img) {
   let conversionToken = 0;
 
   const quality = qualityControl(convert);
-  quality.wrap.style.display = 'none';
+  quality.wrap.style.display = fmt.value === 'png' ? 'none' : 'flex';
 
   w.addEventListener('input', () => { if (lock.checked) h.value = Math.max(1, Math.round((Number(w.value) || 1) / ratio)); convert(); });
   h.addEventListener('input', () => { if (lock.checked) w.value = Math.max(1, Math.round((Number(h.value) || 1) * ratio)); convert(); });
@@ -160,7 +170,7 @@ function setupSingle(file, img) {
 }
 
 function showBatch(files, omitted) {
-  const fmt = formatSelect('jpeg');
+  const fmt = formatSelect(preferredFormat || 'jpeg');
   const maxEdge = el('input', {
     type: 'number', min: '0', max: MAX_DIMENSION, step: '100', value: '1600', inputMode: 'numeric',
     'aria-label': 'Maximum long edge in pixels', style: { width: '9rem' },
@@ -335,3 +345,4 @@ function canvasBlob(canvas, type, quality) {
 }
 
 start();
+

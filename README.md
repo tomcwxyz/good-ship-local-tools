@@ -26,13 +26,15 @@ Sets is made by **The Good Ship**.
 | PDF privacy inspector | Reports PDF Info/XMP metadata, attachments, forms, JavaScript and signatures | Metadata cleaning removes Info/XMP only; can export a SHA-256-linked summary report without source filename or metadata values. |
 | PDF sanitiser | Rebuilds visible PDF pages into a fresh document | Does not carry the original metadata, attachments, forms, annotations/links, JavaScript or signatures. It is structural cleaning, not redaction of hidden page content. |
 | Redaction | Blacks out regions of images and PDFs with zoom, PDF page navigation and keyboard rectangle entry | Output is rasterised/flattened. Normalised boxes stay aligned across preview/export resolutions; PDF text, links, forms, annotations and hidden document data are not carried over. |
-| Image converter | SVG/PNG/JPEG/WebP conversion, resize and compression for one image or a batch | Re-encodes pixels. Batch mode applies one aspect-preserving resize policy, uses bounded sequential processing and blocks unsafe SVGs. |
+| Image converter | Choose JPG/PNG/WebP output, convert SVG/PNG/JPEG/WebP, resize and compression for one image or a batch | Re-encodes pixels. Batch mode applies one aspect-preserving resize policy, uses bounded sequential processing and blocks unsafe SVGs. |
+| Images to PDF | Arrange JPEG, PNG and WebP images as a PDF | A4/Letter, per-image or fixed orientation, margins, quality presets, bounded all-or-nothing export; no OCR. |
 | PDF workbench | Builds and reorganises PDF packs | Merge, extract/select ranges, reorder, rotate, duplicate/remove, add blank/image pages, page numbers, watermark, crop boxes, optional form flattening and explicit metadata handling. |
 | Document → Markdown | Converts Word, PowerPoint, spreadsheets, OpenDocument, RTF, EPUB, CSV and text-based PDF files into Markdown | Runs Anydoc locally as WebAssembly. Scanned/image-only PDF pages are reported as needing OCR and are never uploaded for hosted OCR. |\n| Extract text from PDF | Extract selectable PDF text for a chosen page range and copy or save TXT | Flags pages without extractable text; no OCR, no guarantee of visual reading order or redaction. |
 | Markdown editor | Edit Markdown with a live preview and copy or download the result | A local editor, not a collaborative or persistent document store. |
 | File checksum | Calculates and compares SHA-256 fingerprints | Uses the browser Web Crypto API; no dependency. |
 | Secret generator | Generates app, session, webhook and key material in Hex, Base64, Base64URL, alphanumeric and UUID formats | Uses `crypto.getRandomValues()` locally, never persists generated values, and provides ready-to-copy `.env` and terminal equivalents. |
 | CSV/TSV cleaner | Trim cells/headers, remove empty rows/columns, dedupe by chosen keys, scoped find/replace, CSV/TSV→JSON | Auto-detects common encodings and comma/tab/semicolon/pipe delimiters; output is UTF-8 and preserves the chosen delimiter. |
+| CSV validator | Read-only CSV and TSV validation | Preserves heading and record positions, checks counts and required fields, identifies exact duplicates and possible formulas; downloads issue positions without field values. |
 | Accessibility colour checker | WCAG 2.x text/UI contrast, palette audit, focus colours and colour-vision previews | Context-aware text thresholds, contrast suggestions and clear limits on what the tool can establish. |
 | Text & document diff | Line, word or character comparison of pasted text or locally extracted TXT/Markdown, DOCX and PDF text | Comparison is based on extracted text, not layout, styles, comments, tracked changes or images. |
 | Data converter | JSON ⇄ CSV ⇄ YAML, local file input, validation, formatting and optional formula escaping | CSV values stay as text by default; fields found in later rows are retained. CSV export is a flat representation, not a lossless round trip. |
@@ -162,3 +164,4 @@ A PWA/offline launcher can be added later without changing the standalone-tool c
 The software and documentation in this repository are licensed under the **Apache License 2.0**; see `LICENSE`.
 
 The Apache licence does not grant permission to use The Good Ship name, logos, service marks or distinctive visual identity as branding for derived products. See `NOTICE` for the brand boundary.
+
