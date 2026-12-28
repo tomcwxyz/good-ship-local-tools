@@ -105,3 +105,25 @@ After 0.10, **stop feature expansion** and prove Sets in use. 1.0 should mean:
 5. documentation clearly separates metadata cleaning, structural PDF sanitation and raster redaction so users can choose the right disclosure boundary.
 
 The next work after that should come from observed use, not from trying to reach a larger tool count.
+
+## December 2026: discoverability and product review
+
+The first-party Google Search Console baseline from 10–25 December showed visibility for the accessibility contrast checker and secure secret generator. UK keyword estimates from OpenSEO (28 December 2026, not measured visits or live rankings) also show practical jobs with clear intent. Close variants overlap and should not be added together.
+
+| Job | Est. UK monthly searches for example term | Difficulty (provider estimate / 100) | Decision |
+| --- | ---: | ---: | --- |
+| Convert WebP to JPG | 22,200 | 31 | Improve image converter positioning, then add direct format presets and batch-output clarity. |
+| Images to PDF | 18,100 | 23 | Already supported by PDF workbench. Add a simpler image-first workflow/preset, not a duplicate utility. |
+| JSON to CSV | 1,300 | 7 | Improve the data converter first; preserve late columns, add local file input and optional explicit formula escaping. |
+| PDF to Markdown | 1,000 | 17 | Existing converter; make document format coverage and scanned-PDF limits clear. |
+| Remove metadata from image | 880 | 18 | Existing remover; name the job plainly and explain privacy/format limits. |
+| Extract text from PDF | 720 | 12 | Add focused TXT extraction with page ranges and explicit no-OCR/hidden-text warning. |
+| Compare PDF documents | 720 | 22 | Improve existing text comparison positioning; explore a separately labelled visual comparison. |
+| Redact PDF | 720 | 18 | Existing redactor; investigate local text-search suggestions with mandatory visual confirmation. |
+| Remove PDF metadata | 260 | 8 | Existing inspector; keep the distinctions between metadata, structural cleaning and raster redaction clear. |
+| OCR PDF | 1,600 | 35 | Investigate offline OCR in a bounded prototype, including model assets, accuracy, memory and standalone size; no hosted OCR fallback. |
+| PDF password protection | 4,400 | 20 | Investigate robust encryption support and interoperability; never present a superficial restriction as encryption. |
+| PDF compression | 40,500 | 50 | Investigate honest quality/size trade-offs, text retention and bounded memory. Do not promise lossless compression where it is not possible. |
+| CSV validation | 70 | 4 | Add a schema-aware local data quality report after user validation, with explicit treatment of blank/missing values. |
+
+Principles for the next phase: solve the most useful existing jobs before creating thin landing-page variants; keep the guide and tool visible together; use related-tool links rather than doorway pages. Keep standalone downloads and the privacy boundary. Validate search and real use after release before expanding the catalogue further. High-demand generic QR generation does not fit this collection unless a specific privacy-sensitive workflow emerges.
