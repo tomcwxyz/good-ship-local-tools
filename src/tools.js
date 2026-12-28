@@ -42,6 +42,10 @@ const registry = [
     blurb:'Make PDFs from JPG, PNG and WebP images.', keywords:'images photos pictures jpg jpeg png webp to pdf combine create scan page size margins' },
   { id:'csv-validate', name:'CSV validator', category:'data',
     blurb:'Check CSV and TSV records for structural and data quality issues.', keywords:'csv validator validate check csv tsv duplicates missing fields malformed column header encoding delimiter data quality' },
+  { id:'image-compress', name:'Image compressor', category:'files',
+    blurb:'Compress JPEG, PNG and WebP to reduce file size, with optional size target.', keywords:'compress image photo jpg jpeg png webp reduce file size kb target 100kb 500kb batch resize compression' },
+  { id:'pdf-compare', name:'Visual PDF comparison', category:'files',
+    blurb:'Compare PDF pages visually and highlight pixel differences.', keywords:'compare pdf files documents visual difference changed page layout compare two pdf versions images' },
   { id:'pdf-text', name:'Extract text from PDF', category:'files',
     blurb:'Extract selectable text from PDF pages.', keywords:'pdf to text txt extract text copy pages pdf text extraction plain text' },
 ];
@@ -51,4 +55,5 @@ export const TOOLS = registry.map(tool => {
   if (!guide) throw new Error('Missing editorial content for ' + tool.id);
   return { ...tool, ...guide, legacyName:tool.name, blurb:guide.description };
 });
+
 

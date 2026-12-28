@@ -136,3 +136,10 @@ Principles for the next phase: solve the most useful existing jobs before creati
 - **Image converter:** output format can be selected before choosing a single image or batch; no duplicate search-only pages.
 
 Next candidates remain visual PDF comparison, search-assisted redaction and an offline OCR prototype. Investigate general PDF compression/encryption before shipping claims about losslessness or encryption.
+
+
+## Third development tranche: image compression and visual document comparison
+
+- **Image compressor:** dedicated file-size workflow, target KB (best effort), JPEG/PNG/WebP, quality-first trial encodings, optional bounded further resizing, actual size comparison and preview. Batch ZIP includes only smaller outputs; larger copies are clearly labelled. No new runtime packages.
+- **Visual PDF comparison:** render at a common scale with configurable pixel threshold, warning for changed physical dimensions, side-by-side and highlighted views, manual page pairing and bounded sequential page-pair scans. Export counts and positions by default; optional highlight image visibly contains document content. This is not a semantic comparison or a guarantee of equality.
+- **Offline OCR:** researched packaging and CSP constraints, with a prototype plan in [docs/offline-ocr.md](docs/offline-ocr.md). Do not advertise OCR until the sealed standalone file works with a fresh browser profile and no network.

@@ -12,6 +12,23 @@ const smokePdf = Buffer.from('JVBERi0xLjMKJeLjz9MKMSAwIG9iago8PAovUHJvZHVjZXIgKH
 const smokeLandscapePng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGP4ICIHQQxwFgBI+AbNjDFuKAAAAABJRU5ErkJggg==','base64');
 const smokePortraitPng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAEElEQVR4nGNgdXsGRAwoFABF3gcnCr0ANwAAAABJRU5ErkJggg==','base64');
 
+function makeComparisonPdf(draw) {
+  const stream=draw?'0.2 0.4 0.8 rg\n20 40 90 100 re f\n':'q\nQ\n';
+  const objs=[
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 300] /Resources << >> /Contents 4 0 R >>',
+    '<< /Length '+Buffer.byteLength(stream)+' >>\nstream\n'+stream+'endstream',
+  ];
+  let text='%PDF-1.4\n';const offsets=[0];
+  objs.forEach((obj,i)=>{offsets.push(Buffer.byteLength(text));text+=(i+1)+' 0 obj\n'+obj+'\nendobj\n';});
+  const xref=Buffer.byteLength(text);
+  text+='xref\n0 '+offsets.length+'\n0000000000 65535 f \n';
+  for(const offset of offsets.slice(1))text+=String(offset).padStart(10,'0')+' 00000 n \n';
+  text+='trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+  return Buffer.from(text);
+}
+
 async function findHtml(dir) {
   const entries = await readdir(dir, { withFileTypes:true });
   const out = [];
@@ -169,6 +186,57 @@ async function smokePage(browser, browserName, file) {
       await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(button=>button.textContent==='Download'&&!button.disabled),null,{timeout:10000});
     }
 
+    if (relative === 'tools/image-compress/index.html') {
+      const png=await page.evaluate(()=>{
+        const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;
+        const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(128,128);
+        let seed=12345;
+        for(let i=0;i<pixels.data.length;i+=4){
+          seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+          pixels.data[i]=seed&255;pixels.data[i+1]=(seed>>>8)&255;pixels.data[i+2]=(seed>>>16)&255;pixels.data[i+3]=255;
+        }
+        ctx.putImageData(pixels,0,0);return canvas.toDataURL('image/png').split(',')[1];
+      });
+      await page.locator('input[type="file"]').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+      await page.getByRole('combobox',{name:'Output format'}).selectOption('image/jpeg');
+      await page.getByRole('spinbutton',{name:'Target size (KB)'}).fill('12');
+      await page.getByRole('button',{name:'Compress images',exact:true}).click();
+      await waitForBody(page,()=> (document.body?.innerText||'').includes('Finished · 1 smaller'),`${browserName} image compression`,15000);
+      const body=await page.locator('body').innerText();
+      if(!body.includes('Target met'))failures.push('Image compressor did not reach a reasonable target.');
+      await page.getByRole('button',{name:'Preview',exact:true}).click();
+      if(await page.locator('img[alt="Compressed copy"]').count()!==1)failures.push('Image compressor did not provide preview.');
+      if(!(await page.getByRole('button',{name:'Download smaller images (ZIP)'}).isEnabled()))failures.push('Smaller images ZIP not enabled.');
+      await page.evaluate(()=>{
+        const originalClick=HTMLAnchorElement.prototype.click,originalUrl=URL.createObjectURL.bind(URL);
+        URL.createObjectURL=blob=>{window.__setsCompressionBlob=blob;return originalUrl(blob);};
+        HTMLAnchorElement.prototype.click=function(){if(this.download){window.__setsCompressionName=this.download;return;}return originalClick.call(this);};
+      });
+      await page.getByRole('button',{name:'Download compressed image',exact:true}).click();
+      const generated=await page.evaluate(async()=>{
+        const blob=window.__setsCompressionBlob;if(!blob)return null;
+        return {name:window.__setsCompressionName,size:blob.size,mime:blob.type,prefix:[...new Uint8Array(await blob.slice(0,3).arrayBuffer())]};
+      });
+      if(!generated||generated.name!=='fixture-compressed.jpg'||generated.size>12*1024||generated.mime!=='image/jpeg'||String(generated.prefix)!=='255,216,255')failures.push('Image compressor did not export a real JPEG within target.');
+    }
+
+    if (relative === 'tools/pdf-compare/index.html') {
+      await page.getByLabel('Choose original PDF').setInputFiles({name:'original.pdf',mimeType:'application/pdf',buffer:makeComparisonPdf(false)});
+      await waitForBody(page,()=> (document.body?.innerText||'').includes('original.pdf · 1 page(s)'),`${browserName} original PDF`);
+      await page.getByLabel('Choose revised PDF').setInputFiles({name:'revised.pdf',mimeType:'application/pdf',buffer:makeComparisonPdf(true)});
+      await page.getByRole('button',{name:'Compare pages',exact:true}).click();
+      await page.getByRole('heading',{name:'Visual differences detected',exact:true}).waitFor({timeout:15000});
+      if(await page.locator('canvas[aria-label="Highlighted differences"]').count()!==1)failures.push('PDF comparison did not provide highlighted canvas.');
+      await page.getByRole('button',{name:'Scan up to 25 page pairs'}).click();
+      await waitForBody(page,()=> (document.body?.innerText||'').includes('1 page pairs compared · 1 with detected differences · 0 failed'),`${browserName} PDF comparison scan`);
+      if(!(await page.getByRole('button',{name:'Download scan report (JSON)'}).isEnabled()))failures.push('PDF scan report unavailable.');
+      // Replacing one side must not invalidate the other PDF worker.
+      await page.getByLabel('Choose revised PDF').setInputFiles({name:'identical.pdf',mimeType:'application/pdf',buffer:makeComparisonPdf(false)});
+      await waitForBody(page,()=> (document.body?.innerText||'').includes('identical.pdf · 1 page(s)'),`${browserName} replace revised PDF`);
+      await page.getByRole('button',{name:'Compare pages',exact:true}).click();
+      await page.getByRole('heading',{name:'No pixel differences detected',exact:true}).waitFor({timeout:15000});
+    }
+
     if (relative === 'tools/privacy-find/index.html') {
       const textarea = page.locator('textarea');
       await textarea.fill('Contact ada@example.org at NE1 4ST.');
@@ -266,3 +334,4 @@ for (const [name, engine] of engines) {
   finally { await browser.close(); }
 }
 console.log(`Browser smoke passed: ${htmlFiles.length} standalone files × ${engines.length} browser engines.`);
+
