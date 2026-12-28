@@ -1,16 +1,16 @@
 import { TOOLS } from '../src/tools.js';
+import { escapeHtml as escape, toolGuideHtml } from '../src/tool-guide-html.js';
 
 const BASE = 'https://good-ship.co.uk/sets/';
 const title = 'Sets — free, private browser tools | The Good Ship';
 const description = 'Free, local-first tools for PDF and document work, redaction, image conversion, CSV cleaning, metadata removal and accessibility. No file uploads or accounts.';
-const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const urlFor = tool => tool ? BASE + 'tools/' + tool.id + '/' : BASE;
 
 // The hosted HTML describes the same tool as the browser application. No external
 // assets are loaded here and no user data is processed by this build-time module.
 export function hostedSeo(html, tool) {
-  const pageTitle = tool ? tool.name + ' — free browser tool | Sets' : title;
-  const summary = tool ? tool.blurb + ' Runs locally in your browser; no file uploads.' : description;
+  const pageTitle = tool ? tool.title + ' | Sets' : title;
+  const summary = tool ? tool.description : description;
   const url = urlFor(tool);
   const icon = tool ? '../../sets-favicon.png' : './sets-favicon.png';
   const meta = [
@@ -29,7 +29,7 @@ export function hostedSeo(html, tool) {
     '<meta name="twitter:description" content="' + escape(summary) + '">',
   ].join('\n  ');
   const content = tool
-    ? '<a href="../../">All Sets tools</a><h1>' + escape(tool.name) + '</h1><p>' + escape(summary) + '</p><p>Enable JavaScript to use this tool.</p>'
+    ? '<a href="../../">All Sets tools</a><h1>' + escape(tool.name) + '</h1><p>' + escape(summary) + '</p><noscript><p>Enable JavaScript to use this tool.</p></noscript>' + toolGuideHtml(tool)
     : '<h1>Sets: small, private tools for repeatable work</h1><p>' + escape(description) + '</p><ul>' + TOOLS.map(t => '<li><a href="./tools/' + t.id + '/">' + escape(t.name) + '</a> — ' + escape(t.blurb) + '</li>').join('') + '</ul>';
   return html
     .replace(/<html lang="en">/, '<html lang="en-GB" data-sets-hosted>')

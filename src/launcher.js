@@ -15,7 +15,7 @@ label.innerHTML = compass + '<span>the good ship · sets</span>';
 head.append(
   label,
   el('h1', { style:{ fontSize:'2.15rem', margin:'.3rem 0 .5rem' } }, 'Sets: small, private tools for repeatable work'),
-  el('p', { class:'gs-lead' }, 'Useful file, document and data jobs without sending your stuff to somebody else’s server. Each tool also builds as a standalone HTML file.'),
+  el('p', { class:'gs-lead' }, 'Merge PDFs, clean spreadsheets, remove photo metadata, check accessibility and more. Free tools that work on your device, with no account or file uploads.'),
   el('div', { style:{ margin:'1.25rem 0 .7rem' } }, assurance()),
   el('p', { class:'gs-mono gs-muted', style:{ fontSize:'.72rem', margin:'.45rem 0 1.4rem' } }, document.documentElement.hasAttribute('data-sets-hosted') ? 'Privacy-friendly pageview analytics · no cookies · no file uploads · no account' : 'No analytics · no cookies · no remote fonts · no account'),
 );
@@ -26,11 +26,11 @@ const grid = el('div', { style:{ display:'grid', gridTemplateColumns:'repeat(aut
 
 function renderTools() {
   const q = search.value.trim().toLowerCase();
-  const visible = TOOLS.filter(t => !q || `${t.name} ${t.blurb} ${t.category} ${t.keywords}`.toLowerCase().includes(q));
+  const visible = TOOLS.filter(t => q.split(/\s+/).every(term => `${t.name} ${t.title} ${t.legacyName} ${t.blurb} ${t.category} ${t.keywords}`.toLowerCase().includes(term)));
   count.textContent = q ? `${visible.length} matching tool${visible.length === 1 ? '' : 's'}` : `${TOOLS.length} tools in this set`;
   grid.innerHTML = '';
   for (const t of visible) {
-    const card = el('a', { href:`./tools/${t.id}/index.html`, class:'gs-card', style:{ display:'block', textDecoration:'none', color:'inherit' } });
+    const card = el('a', { href:`./tools/${t.id}/${document.documentElement.hasAttribute('data-sets-hosted') ? '' : 'index.html'}`, class:'gs-card', style:{ display:'block', textDecoration:'none', color:'inherit' } });
     card.append(
       el('div', { style:{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'.6rem' } },
         el('div', { class:'gs-icon-circle', html:compass }),

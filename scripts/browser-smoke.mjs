@@ -4,7 +4,9 @@ import { pathToFileURL } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright';
 
 const distDir = path.resolve(process.argv[2] || 'dist');
-const expectedHtmlFiles = 19; // launcher + 18 tools
+// The runner is copied outside the checkout; the source manifest lives beside dist.
+const { TOOLS } = await import(pathToFileURL(path.resolve(distDir, '../src/tools.js')).href);
+const expectedHtmlFiles = TOOLS.length + 1;
 const smokePdf = Buffer.from('JVBERi0xLjMKJeLjz9MKMSAwIG9iago8PAovUHJvZHVjZXIgKHB5cGRmKQovVGl0bGUgKFNtb2tlIFBERikKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9Db3VudCAxCi9LaWRzIFsgNCAwIFIgXQo+PgplbmRvYmoKMyAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwovUGFnZXMgMiAwIFIKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL1R5cGUgL1BhZ2UKL1Jlc291cmNlcyA8PAo+PgovTWVkaWFCb3ggWyAwLjAgMC4wIDMwMCA0MDAgXQovUGFyZW50IDIgMCBSCj4+CmVuZG9iagp4cmVmCjAgNQowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTUgMDAwMDAgbiAKMDAwMDAwMDA3MyAwMDAwMCBuIAowMDAwMDAwMTMyIDAwMDAwIG4gCjAwMDAwMDAxODEgMDAwMDAgbiAKdHJhaWxlcgo8PAovU2l6ZSA1Ci9Sb290IDMgMCBSCi9JbmZvIDEgMCBSCj4+CnN0YXJ0eHJlZgoyNzUKJSVFT0YK', 'base64');
 
 async function findHtml(dir) {
@@ -65,6 +67,20 @@ async function smokePage(browser, browserName, file) {
           output.includes('|') &&
           ['Name', 'Role', 'Ada', 'Researcher', 'Grace', 'Engineer'].every(value => output.includes(value));
       }, `${browserName} Document to Markdown fixture`, 20_000);
+    }
+
+    if (relative === 'tools/convert/index.html') {
+      await page.getByRole('textbox', { name:'Input data' }).fill('[{"id":"001"},{"id":"002","later":"keep"}]');
+      await page.waitForFunction(() => document.querySelector('textarea[aria-label="Converted output"]')?.value.includes('later'), null, { timeout:10_000 });
+      const converted = await page.getByRole('textbox', { name:'Converted output' }).inputValue();
+      if (!converted.includes('001') || !converted.includes('keep')) failures.push('Data converter lost late columns or identifiers.');
+    }
+    if (relative === 'tools/pdf-text/index.html') {
+      await page.locator('input[type="file"]').setInputFiles({ name:'smoke.pdf', mimeType:'application/pdf', buffer:smokePdf });
+      await waitForBody(page, () => (document.body?.innerText || '').includes('1 page(s)'), `${browserName} PDF text file open`);
+      await page.getByRole('button', { name:'Extract text', exact:true }).click();
+      await waitForBody(page, () => (document.body?.innerText || '').includes('No extractable text on the selected pages'), `${browserName} PDF text blank page`);
+      if (await page.getByRole('button', {name:'Download TXT'}).isEnabled()) failures.push('PDF text extractor offers a blank export.');
     }
 
     if (relative === 'tools/hash/index.html') {

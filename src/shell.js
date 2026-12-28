@@ -1,5 +1,7 @@
 // Shared chrome + tiny DOM helpers. Imported by every tool.
 import './brand/brand.css';
+import { TOOLS } from './tools.js';
+import { toolGuideHtml } from './tool-guide-html.js';
 
 export function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -25,26 +27,39 @@ const anchor = () =>
 
 // Builds nav + a .gs-wrap content area + footer. Returns the content element.
 export function chrome(subtitle, { back = true } = {}) {
+  const hosted = document.documentElement.hasAttribute('data-sets-hosted');
+  const launcherUrl = hosted ? '../../' : '../../index.html';
+  const tool = TOOLS.find(t => [t.name, t.legacyName].some(name => name.toLowerCase() === subtitle.toLowerCase()))
+    || (subtitle === 'document to markdown' ? TOOLS.find(t => t.id === 'document-markdown') : null);
   const nav = el('nav', { class: 'gs-nav', 'aria-label': 'Sets' });
   nav.innerHTML = anchor();
   nav.append(
-    el('a', { href: '../../index.html' }, 'The Good Ship'),
+    el('a', { href: launcherUrl }, 'The Good Ship'),
     el('span', { style: { opacity: .5 }, 'aria-hidden': 'true' }, '·'),
-    el('a', { href: '../../index.html' }, 'Sets'),
+    el('a', { href: launcherUrl }, 'Sets'),
     el('span', { style: { opacity: .5 }, 'aria-hidden': 'true' }, '·'),
-    el('span', { style: { opacity: .85 } }, subtitle),
+    el('span', { style: { opacity: .85 } }, tool?.name || subtitle),
   );
   const wrap = el('main', { class: 'gs-wrap' });
   if (back) {
     wrap.append(el('a', {
-      href: '../../index.html', class: 'gs-btn gs-btn-ghost',
+      href: launcherUrl, class: 'gs-btn gs-btn-ghost',
       style: { marginBottom: '1.25rem', textDecoration: 'none' },
     }, '← All tools'));
   }
   const content = el('div');
   const foot = el('footer', { class: 'gs-foot' });
   foot.innerHTML = '<b>Sets</b> <span>· by The Good Ship · tomcw.xyz · code Apache-2.0 · Good Ship identity reserved</span>';
-  wrap.append(content, foot);
+  // Move the same useful HTML out of the progressive enhancement fallback.
+  // Offline standalone tools retain the guide without links to sibling files.
+  let guide = document.getElementById('sets-guide');
+  if (!guide && tool) {
+    const holder = el('div', { html:toolGuideHtml(tool, { related:false }) });
+    guide = holder.firstElementChild;
+  }
+  wrap.append(content);
+  if (guide) wrap.append(guide);
+  wrap.append(foot);
   document.body.append(nav, wrap);
   document.getElementById('sets-static')?.remove();
   return content;
@@ -58,10 +73,11 @@ export function assurance(text = 'Everything runs in your browser. Your file is 
 }
 
 export function header(labelText, titleText, leadText) {
+  const renamed = TOOLS.find(t => t.legacyName.toLowerCase() === titleText.toLowerCase());
   const box = el('header');
   box.append(
     el('div', { class: 'gs-label' }, labelText),
-    el('h1', { style: { fontSize: '1.9rem', margin: '.2rem 0 .4rem' } }, titleText),
+    el('h1', { style: { fontSize: '1.9rem', margin: '.2rem 0 .4rem' } }, renamed?.name || titleText),
   );
   if (leadText) box.append(el('p', { class: 'gs-lead', style: { marginTop: 0 } }, leadText));
   return box;

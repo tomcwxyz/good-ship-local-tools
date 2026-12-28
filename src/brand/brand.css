@@ -92,3 +92,9 @@ overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!import
 @media (prefers-reduced-motion:reduce){
   *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* Tool-specific guidance lives below the working interface, not in its way. */
+.gs-tool-guide { margin: 2.5rem 0 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); max-width: 74ch; }
+.gs-tool-guide h2 { font-size: 1.2rem; margin: 1.1rem 0 .4rem; }
+.gs-tool-guide p, .gs-tool-guide ol, .gs-tool-guide ul { font-size: .9rem; margin: 0 0 .8rem; }
+.gs-tool-guide li { margin-bottom: .35rem; }
